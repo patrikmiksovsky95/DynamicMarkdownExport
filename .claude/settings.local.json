@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dotnet build *)",
+      "Bash(dotnet run *)",
+      "Bash(start dotnet *)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5229)",
+      "mcp__Claude_in_Chrome__tabs_context_mcp",
+      "PowerShell(Stop-Process -Name \"DynamicMarkdownExport\" -Force -ErrorAction SilentlyContinue)",
+      "Bash(dotnet test *)"
+    ]
+  }
+}

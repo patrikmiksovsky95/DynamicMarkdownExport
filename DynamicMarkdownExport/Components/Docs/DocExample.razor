@@ -1,0 +1,37 @@
+@inject ITemplateEngine Engine
+@using Markdig
+
+<div class="doc-example">
+    <div class="doc-example-col doc-example-col--template">
+        <div class="doc-example-label">Template</div>
+        <pre class="doc-code">@Template</pre>
+    </div>
+    <div class="doc-example-col doc-example-col--output">
+        <div class="doc-example-label">Output</div>
+        <div class="doc-example-rendered markdown-preview">
+            @((MarkupString)RenderedHtml)
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Template { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public object Data { get; set; } = new { };
+
+    private string RenderedHtml { get; set; } = string.Empty;
+    private static readonly MarkdownPipeline Pipeline =
+        new MarkdownPipelineBuilder().UseAdvancedExtensions().Build();
+
+    protected override void OnParametersSet()
+    {
+        try
+        {
+            var md = Engine.Render(Template, Data);
+            RenderedHtml = Markdown.ToHtml(md, Pipeline);
+        }
+        catch (Exception ex)
+        {
+            RenderedHtml = $"<pre class='text-danger'>Error: {ex.Message}</pre>";
+        }
+    }
+}

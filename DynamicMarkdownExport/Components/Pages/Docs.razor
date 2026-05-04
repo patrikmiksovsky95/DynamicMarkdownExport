@@ -1,0 +1,420 @@
+@page "/docs"
+@layout AppLayout
+@rendermode InteractiveServer
+@using DynamicMarkdownExport.Components.Docs
+
+<PageTitle>Template Docs – Dynamic Markdown Export</PageTitle>
+
+<div class="docs-shell">
+
+    <!-- ── Sticky TOC ───────────────────────────────────────────────── -->
+    <nav class="docs-toc">
+        <div class="docs-toc-title">Contents</div>
+        <a class="docs-toc-link" href="/docs#variables">Variables</a>
+        <a class="docs-toc-link" href="/docs#format-numbers">Number Formats</a>
+        <a class="docs-toc-link" href="/docs#format-dates">Date Formats</a>
+        <a class="docs-toc-link" href="/docs#loops">Loops</a>
+        <a class="docs-toc-link" href="/docs#counters">Loop Counters</a>
+        <a class="docs-toc-link" href="/docs#nested">Nested Loops</a>
+        <a class="docs-toc-link" href="/docs#parent">Parent Context</a>
+        <a class="docs-toc-link" href="/docs#aggregations">Aggregations</a>
+        <a class="docs-toc-link" href="/docs#combined">Full Example</a>
+    </nav>
+
+    <!-- ── Main content ─────────────────────────────────────────────── -->
+    <main class="docs-main">
+
+        <h1 class="docs-page-title">Template Syntax Reference</h1>
+        <p class="docs-intro">
+            Templates are plain Markdown with <code>@("{{")}…{{"}}"}}</code> expressions embedded.
+            Everything outside an expression is passed through unchanged.
+            Each example below shows the template on the left and the live rendered output on the right.
+        </p>
+
+        <!-- ── Variables ──────────────────────────────────────────── -->
+        <section id="variables" class="docs-section">
+            <h2>Variables</h2>
+            <p>Wrap any key in double braces to insert its value.</p>
+
+            <div class="docs-syntax-box">
+                <code>@("{{")<em>key</em>{{"}}"}}</code>
+            </div>
+
+            <DocExample Template="@_varTemplate" Data="@_varData" />
+
+            <p class="docs-note">
+                Undefined keys render as an empty string — no errors are thrown.
+            </p>
+        </section>
+
+        <hr class="docs-divider" />
+
+        <!-- ── Number formats ─────────────────────────────────────── -->
+        <section id="format-numbers" class="docs-section">
+            <h2>Number Format Strings</h2>
+            <p>
+                Append a colon and a standard .NET
+                <a href="https://learn.microsoft.com/en-us/dotnet/standard/base-types/standard-numeric-format-strings" target="_blank">numeric format string</a>
+                after the key name.
+            </p>
+
+            <div class="docs-syntax-box">
+                <code>@("{{")<em>key</em>:<em>format</em>{{"}}"}}</code>
+            </div>
+
+            <table class="docs-format-table">
+                <thead><tr><th>Format</th><th>Example expression</th><th>Result (value = 1234.5)</th></tr></thead>
+                <tbody>
+                    <tr><td><code>C2</code></td><td><code>@("{{")}price:C2{{"}}"}}</code></td><td>$1,234.50</td></tr>
+                    <tr><td><code>N0</code></td><td><code>@("{{")}price:N0{{"}}"}}</code></td><td>1,235</td></tr>
+                    <tr><td><code>F3</code></td><td><code>@("{{")}price:F3{{"}}"}}</code></td><td>1234.500</td></tr>
+                    <tr><td><code>P1</code></td><td><code>@("{{")}rate:P1{{"}}"}}</code></td><td>15.0% (value = 0.15)</td></tr>
+                    <tr><td><code>E2</code></td><td><code>@("{{")}price:E2{{"}}"}}</code></td><td>1.23E+003</td></tr>
+                </tbody>
+            </table>
+
+            <DocExample Template="@_numFmtTemplate" Data="@_numFmtData" />
+        </section>
+
+        <hr class="docs-divider" />
+
+        <!-- ── Date formats ───────────────────────────────────────── -->
+        <section id="format-dates" class="docs-section">
+            <h2>Date Format Strings</h2>
+            <p>
+                Same colon syntax, using .NET
+                <a href="https://learn.microsoft.com/en-us/dotnet/standard/base-types/custom-date-and-time-format-strings" target="_blank">date/time format strings</a>.
+            </p>
+
+            <table class="docs-format-table">
+                <thead><tr><th>Format</th><th>Result</th></tr></thead>
+                <tbody>
+                    <tr><td><code>yyyy-MM-dd</code></td><td>2025-03-15</td></tr>
+                    <tr><td><code>MMMM dd, yyyy</code></td><td>March 15, 2025</td></tr>
+                    <tr><td><code>dd/MM/yyyy</code></td><td>15/03/2025</td></tr>
+                    <tr><td><code>dddd</code></td><td>Saturday</td></tr>
+                    <tr><td><code>HH:mm</code></td><td>14:30</td></tr>
+                </tbody>
+            </table>
+
+            <DocExample Template="@_dateFmtTemplate" Data="@_dateFmtData" />
+        </section>
+
+        <hr class="docs-divider" />
+
+        <!-- ── Loops ──────────────────────────────────────────────── -->
+        <section id="loops" class="docs-section">
+            <h2>Loops</h2>
+            <p>
+                Iterate over a list with <code>#each</code>. Inside the block the context
+                shifts to the current item — its keys are available directly by name.
+            </p>
+
+            <div class="docs-syntax-box">
+                <code>
+                    @("{{")<strong>#each</strong> <em>list</em>{{"}}"}}<br />
+                    &nbsp;&nbsp;…item fields…<br />
+                    @("{{")/each{"}}"}}</code>
+            </div>
+
+            <DocExample Template="@_loopTemplate" Data="@_loopData" />
+        </section>
+
+        <hr class="docs-divider" />
+
+        <!-- ── Loop counters ──────────────────────────────────────── -->
+        <section id="counters" class="docs-section">
+            <h2>Loop Counters</h2>
+            <p>Two automatic variables are injected inside every loop iteration:</p>
+
+            <table class="docs-format-table">
+                <thead><tr><th>Variable</th><th>Value</th></tr></thead>
+                <tbody>
+                    <tr><td><code>@("{{")}@@index{{"}}"}}</code></td><td>0-based position (0, 1, 2 …)</td></tr>
+                    <tr><td><code>@("{{")}@@number{{"}}"}}</code></td><td>1-based position (1, 2, 3 …)</td></tr>
+                </tbody>
+            </table>
+
+            <DocExample Template="@_counterTemplate" Data="@_loopData" />
+        </section>
+
+        <hr class="docs-divider" />
+
+        <!-- ── Nested loops ───────────────────────────────────────── -->
+        <section id="nested" class="docs-section">
+            <h2>Nested Loops</h2>
+            <p>
+                Loops can be nested to any depth. Each level introduces its own
+                <code>@@index</code> / <code>@@number</code> counters scoped to that level.
+            </p>
+
+            <DocExample Template="@_nestedTemplate" Data="@_nestedData" />
+        </section>
+
+        <hr class="docs-divider" />
+
+        <!-- ── Parent context ─────────────────────────────────────── -->
+        <section id="parent" class="docs-section">
+            <h2>Parent Context (<code>../</code>)</h2>
+            <p>
+                Prefix a key with <code>../</code> to reach the outer loop's context.
+                Chain multiple levels with <code>../../</code>.
+            </p>
+
+            <div class="docs-syntax-box">
+                <code>@("{{")<em>../parentKey</em>{{"}}"}}</code>
+            </div>
+
+            <DocExample Template="@_parentTemplate" Data="@_nestedData" />
+        </section>
+
+        <hr class="docs-divider" />
+
+        <!-- ── Aggregations ───────────────────────────────────────── -->
+        <section id="aggregations" class="docs-section">
+            <h2>Aggregation Functions</h2>
+            <p>
+                Compute statistics over a list's numeric field. Format strings work here too.
+            </p>
+
+            <div class="docs-syntax-box">
+                <code>@("{{")<em>func</em>(<em>list</em>.<em>field</em>){{"}}"}}</code>
+                &nbsp; or &nbsp;
+                <code>@("{{")<em>func</em>(<em>list</em>.<em>field</em>):<em>format</em>{{"}}"}}</code>
+            </div>
+
+            <table class="docs-format-table">
+                <thead><tr><th>Function</th><th>Description</th></tr></thead>
+                <tbody>
+                    <tr><td><code>sum</code></td><td>Total of all values</td></tr>
+                    <tr><td><code>avg</code></td><td>Arithmetic mean</td></tr>
+                    <tr><td><code>count</code></td><td>Number of items in the list (no field needed)</td></tr>
+                    <tr><td><code>min</code></td><td>Smallest value</td></tr>
+                    <tr><td><code>max</code></td><td>Largest value</td></tr>
+                </tbody>
+            </table>
+
+            <DocExample Template="@_aggTemplate" Data="@_aggData" />
+
+            <p class="docs-note">
+                Aggregations can also be used <em>inside</em> a loop to reference sibling items
+                via the parent context: <code>@("{{")}sum(../orders.total):C2{{"}}"}}</code>.
+            </p>
+        </section>
+
+        <hr class="docs-divider" />
+
+        <!-- ── Full example ───────────────────────────────────────── -->
+        <section id="combined" class="docs-section">
+            <h2>Full Example</h2>
+            <p>Everything combined — a complete invoice template.</p>
+
+            <DocExample Template="@_invoiceTemplate" Data="@_invoiceData" />
+        </section>
+
+    </main>
+</div>
+
+@code {
+    // ── Variables example ──────────────────────────────────────────────
+    private string _varTemplate = """
+        Hello, **{{name}}**!
+
+        Your role is *{{role}}* at {{company}}.
+        Contact: {{email}}
+        """;
+
+    private object _varData = new
+    {
+        name    = "Alice",
+        role    = "Senior Engineer",
+        company = "Acme Corp",
+        email   = "alice@acme.com",
+    };
+
+    // ── Number format example ──────────────────────────────────────────
+    private string _numFmtTemplate = """
+        | Format | Result |
+        |--------|--------|
+        | `C2` currency | {{price:C2}} |
+        | `N0` thousands | {{price:N0}} |
+        | `F3` fixed | {{price:F3}} |
+        | `P1` percent | {{rate:P1}} |
+        | `E2` scientific | {{price:E2}} |
+        """;
+
+    private object _numFmtData = new { price = 1234.5m, rate = 0.15m };
+
+    // ── Date format example ────────────────────────────────────────────
+    private string _dateFmtTemplate = """
+        | Format | Result |
+        |--------|--------|
+        | `yyyy-MM-dd` | {{date:yyyy-MM-dd}} |
+        | `MMMM dd, yyyy` | {{date:MMMM dd, yyyy}} |
+        | `dd/MM/yyyy` | {{date:dd/MM/yyyy}} |
+        | `dddd` | {{date:dddd}} |
+        | `HH:mm` | {{time:HH:mm}} |
+        """;
+
+    private object _dateFmtData = new
+    {
+        date = new DateTime(2025, 3, 15),
+        time = new DateTime(2025, 3, 15, 14, 30, 0),
+    };
+
+    // ── Loop example ──────────────────────────────────────────────────
+    private string _loopTemplate = """
+        ## Shopping List
+
+        {{#each items}}
+        - **{{name}}** — {{qty}} × {{price:C2}}
+        {{/each}}
+        """;
+
+    private object _loopData = new
+    {
+        items = new[]
+        {
+            new { name = "Apples", qty = 6, price = 0.49m },
+            new { name = "Bread",  qty = 1, price = 2.99m },
+            new { name = "Milk",   qty = 2, price = 1.25m },
+            new { name = "Cheese", qty = 1, price = 4.50m },
+        }
+    };
+
+    // ── Counter example ───────────────────────────────────────────────
+    private string _counterTemplate = """
+        | @number | @index | Item | Price |
+        |:-------:|:------:|------|------:|
+        {{#each items}}| {{@number}} | {{@index}} | {{name}} | {{price:C2}} |
+        {{/each}}
+        """;
+
+    // ── Nested loops example ──────────────────────────────────────────
+    private string _nestedTemplate = """
+        {{#each departments}}
+        ## {{name}}
+
+        {{#each members}}
+        - {{@number}}. {{firstName}} {{lastName}} — *{{title}}*
+        {{/each}}
+
+        > {{count(members)}} member(s) total
+
+        {{/each}}
+        """;
+
+    private object _nestedData = new
+    {
+        departments = new[]
+        {
+            new
+            {
+                name    = "Engineering",
+                members = new[]
+                {
+                    new { firstName = "Alice", lastName = "Chen",   title = "Lead Developer" },
+                    new { firstName = "Bob",   lastName = "Singh",  title = "Backend Engineer" },
+                    new { firstName = "Carol", lastName = "Lima",   title = "DevOps" },
+                }
+            },
+            new
+            {
+                name    = "Design",
+                members = new[]
+                {
+                    new { firstName = "Diana", lastName = "Park",   title = "UX Designer" },
+                    new { firstName = "Evan",  lastName = "Morris", title = "Visual Designer" },
+                }
+            },
+        }
+    };
+
+    // ── Parent context example ─────────────────────────────────────────
+    private string _parentTemplate = """
+        {{#each departments}}
+        {{#each members}}
+        - **{{firstName}}** is in the *{{../name}}* department
+        {{/each}}
+        {{/each}}
+        """;
+
+    // ── Aggregations example ───────────────────────────────────────────
+    private string _aggTemplate = """
+        ## Sales Summary
+
+        | Metric | Value |
+        |--------|------:|
+        | Orders | {{count(orders)}} |
+        | Total revenue | {{sum(orders.amount):C2}} |
+        | Average order | {{avg(orders.amount):C2}} |
+        | Smallest order | {{min(orders.amount):C2}} |
+        | Largest order | {{max(orders.amount):C2}} |
+
+        ### Breakdown
+
+        | # | Region | Amount |
+        |---|--------|-------:|
+        {{#each orders}}| {{@number}} | {{region}} | {{amount:C2}} |
+        {{/each}}
+        """;
+
+    private object _aggData = new
+    {
+        orders = new[]
+        {
+            new { region = "North",   amount = 4200.00m },
+            new { region = "South",   amount = 1875.50m },
+            new { region = "East",    amount = 3310.00m },
+            new { region = "West",    amount = 5490.75m },
+            new { region = "Central", amount =  920.25m },
+        }
+    };
+
+    // ── Full invoice example ───────────────────────────────────────────
+    private string _invoiceTemplate = """
+        # Invoice \#{{invoiceNumber}}
+
+        | | |
+        |---|---|
+        | **Date** | {{date:MMMM dd, yyyy}} |
+        | **Bill To** | {{customer}} |
+        | **Terms** | {{terms}} |
+
+        ---
+
+        ## Line Items
+
+        | \# | Description | Qty | Unit Price | Total |
+        |---|---|:---:|---:|---:|
+        {{#each items}}| {{@number}} | {{description}} | {{qty}} | {{unitPrice:C2}} | {{lineTotal:C2}} |
+        {{/each}}
+        ---
+
+        | | |
+        |---:|---:|
+        | Subtotal | {{subtotal:C2}} |
+        | Tax ({{taxRate}}%) | {{tax:C2}} |
+        | **Grand Total** | **{{grandTotal:C2}}** |
+
+        *Thank you for your business!*
+        """;
+
+    private object _invoiceData = new
+    {
+        invoiceNumber = 1042,
+        date          = new DateTime(2025, 5, 4),
+        customer      = "Acme Corp",
+        terms         = "Net 30",
+        taxRate       = 10m,
+        subtotal      = 2149.97m,
+        tax           = 215.00m,
+        grandTotal    = 2364.97m,
+        items = new[]
+        {
+            new { description = "Website Design",    qty = 1, unitPrice = 1500.00m, lineTotal = 1500.00m },
+            new { description = "Hosting (monthly)", qty = 3, unitPrice =   49.99m, lineTotal =  149.97m },
+            new { description = "SEO Consultation",  qty = 2, unitPrice =  250.00m, lineTotal =  500.00m },
+        }
+    };
+}

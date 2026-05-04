@@ -1,0 +1,28 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DynamicMarkdownExport", "DynamicMarkdownExport\DynamicMarkdownExport.csproj", "{1C1F601C-B3C2-4D36-8B4C-8B5EC4445514}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DynamicMarkdownExport.Engine", "DynamicMarkdownExport.Engine\DynamicMarkdownExport.Engine.csproj", "{5A3F8B2D-1C4E-4A9F-B7D6-2E8C3A1F0D45}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DynamicMarkdownExport.Engine.Tests", "DynamicMarkdownExport.Engine.Tests\DynamicMarkdownExport.Engine.Tests.csproj", "{8B2C4F1A-3D7E-4B6C-A1F0-9E2D5C8B3A4F}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{1C1F601C-B3C2-4D36-8B4C-8B5EC4445514}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1C1F601C-B3C2-4D36-8B4C-8B5EC4445514}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1C1F601C-B3C2-4D36-8B4C-8B5EC4445514}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1C1F601C-B3C2-4D36-8B4C-8B5EC4445514}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5A3F8B2D-1C4E-4A9F-B7D6-2E8C3A1F0D45}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5A3F8B2D-1C4E-4A9F-B7D6-2E8C3A1F0D45}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5A3F8B2D-1C4E-4A9F-B7D6-2E8C3A1F0D45}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5A3F8B2D-1C4E-4A9F-B7D6-2E8C3A1F0D45}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8B2C4F1A-3D7E-4B6C-A1F0-9E2D5C8B3A4F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8B2C4F1A-3D7E-4B6C-A1F0-9E2D5C8B3A4F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8B2C4F1A-3D7E-4B6C-A1F0-9E2D5C8B3A4F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8B2C4F1A-3D7E-4B6C-A1F0-9E2D5C8B3A4F}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

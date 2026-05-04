@@ -1,0 +1,20 @@
+@inherits LayoutComponentBase
+
+<div class="app-layout">
+    <header class="app-topbar">
+        <span class="app-brand">Dynamic Markdown Export</span>
+        <nav class="app-nav">
+            <NavLink class="app-nav-link" href="/" Match="NavLinkMatch.All">Editor</NavLink>
+            <NavLink class="app-nav-link" href="/docs">Docs</NavLink>
+        </nav>
+    </header>
+    <div class="app-content">
+        @Body
+    </div>
+</div>
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>
